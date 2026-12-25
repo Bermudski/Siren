@@ -10,9 +10,9 @@ jobs:
   deploy:
     runs-on: ubuntu-latest
     steps:
-      - name: Test token FIRST
+      - name: Debug token in CI
         run: |
-          echo "=== TOKEN CHECK ==="
+          echo "=== TOKEN DEBUG ==="
           echo "Length: ${#CLOUDFLARE_API_TOKEN}"
           echo "First 10: ${CLOUDFLARE_API_TOKEN:0:10}"
           echo "Last 10: ${CLOUDFLARE_API_TOKEN: -10}"
