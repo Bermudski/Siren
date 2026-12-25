@@ -10,6 +10,9 @@ id = "fe3f00d8f9af49fdaa89d8159ffdd105"
 [build]
 command = "cargo install worker-build --version 0.9.0 --force && worker-build --release"
 
+[env.dev]
+build = { command = "cargo install worker-build && worker-build --dev" }
+
 [vars]
 UUID = "f282b878-8711-45a1-8c69-5564172123c1"
 MAIN_PAGE_URL = "https://raw.githubusercontent.com/FoolVPN-ID/Siren/refs/heads/master/web/index.html"
