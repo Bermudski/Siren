@@ -16,7 +16,10 @@ jobs:
         with:
           targets: wasm32-unknown-unknown
 
-      - name: Install wrangler (pinned)
+      - name: Install worker-build
+        run: cargo install -q worker-build
+
+      - name: Install wrangler
         run: npm i -g wrangler@4.88.0
 
       - name: Auth check
@@ -27,8 +30,25 @@ jobs:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
 
-      - name: Deploy
-        run: wrangler deploy
+      - name: Deploy (with retry)
+        run: |
+          for i in 1 2 3; do
+            echo "=== Attempt $i ==="
+            if wrangler deploy; then
+              echo "Deploy succeeded on attempt $i"
+              exit 0
+            fi
+            echo "Deploy failed on attempt $i, waiting 5s..."
+            sleep 5
+          done
+          echo "All attempts failed"
+          exit 1
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+
+      - name: Read Wrangler logs
+        run: |
+          echo "=== Last Wrangler log ==="
+          cat /home/runner/.config/.wrangler/logs/wrangler-*.log | tail -200
+        if: always()
