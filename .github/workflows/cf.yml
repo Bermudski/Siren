@@ -2,30 +2,40 @@ name: cf workers
 
 on:
   workflow_dispatch:
-
   push:
-    branches:
-      - master
-    paths-ignore:
-      - 'README.md'
-      - 'LICENSE.md'
+    branches: [master]
+    paths-ignore: ['README.md', 'LICENSE.md']
 
 jobs:
   deploy:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      
-      - name: Install Rust
-        uses: dtolnay/rust-toolchain@stable
+
+      - uses: dtolnay/rust-toolchain@stable
         with:
           targets: wasm32-unknown-unknown
-      
-      - name: Install worker-build
-        run: cargo install -q worker-build
-      
-      - name: Deploy
-        run: npx wrangler deploy --env=""
+
+      # worker-build ставит Wrangler сам через [build] command — этот шаг лишней, убери или синхронизируй версию
+      # - name: Install worker-build ...
+
+      - name: Install wrangler (pinned)
+        run: npm i -g wrangler@4.88.0   # зафиксируй версию, которую тестировал локально
+
+      - name: Auth check (diagnostics, не светит токен)
+        run: |
+          echo "token length: ${#CLOUDFLARE_API_TOKEN}"   # должен быть ~40, без пробелов
+          wrangler whoami
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+
+      - name: Deploy (with retry)
+        run: |
+          for i in 1 2 3; do
+            wrangler deploy && break
+            echo "deploy failed, retry $i"; sleep 5
+          done
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
