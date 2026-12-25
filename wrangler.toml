@@ -3,9 +3,9 @@ main = "build/worker/shim.mjs"
 compatibility_date = "2024-05-23"
 minify = true
 
-[[kv_namespaces]]
-binding = "SIREN"
-id = "fe3f00d8f9af49fdaa89d8159ffdd105"
+#[[kv_namespaces]]
+#binding = "SIREN"
+#id = "fe3f00d8f9af49fdaa89d8159ffdd105"
 
 [build]
 command = "cargo install worker-build --version 0.9.0 --force && worker-build --release"
