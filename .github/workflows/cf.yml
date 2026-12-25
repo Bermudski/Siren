@@ -11,28 +11,14 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-
       - uses: dtolnay/rust-toolchain@stable
         with:
           targets: wasm32-unknown-unknown
-
       - name: Install worker-build
         run: cargo install -q worker-build --version 0.9.0
-
-      - name: Install wrangler
-        run: npm i -g wrangler@4.88.0
-
       - name: Deploy
-        run: wrangler deploy
-        env:
-          CLOUDFLARE_API_KEY: ${{ secrets.CLOUDFLARE_API_KEY }}
-          CLOUDFLARE_EMAIL: ${{ secrets.CLOUDFLARE_EMAIL }}
-          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-          WRANGLER_LOG: debug
-          WRANGLER_LOG_SANITIZE: "false"
-
-      - name: Read Wrangler logs
-        run: |
-          echo "=== Last Wrangler log ==="
-          cat /home/runner/.config/.wrangler/logs/wrangler-*.log | tail -300
-        if: always()
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          command: deploy
