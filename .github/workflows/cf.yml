@@ -16,26 +16,19 @@ jobs:
         with:
           targets: wasm32-unknown-unknown
 
-      # worker-build ставит Wrangler сам через [build] command — этот шаг лишней, убери или синхронизируй версию
-      # - name: Install worker-build ...
-
       - name: Install wrangler (pinned)
-        run: npm i -g wrangler@4.88.0   # зафиксируй версию, которую тестировал локально
+        run: npm i -g wrangler@4.88.0
 
-      - name: Auth check (diagnostics, не светит токен)
+      - name: Auth check
         run: |
-          echo "token length: ${#CLOUDFLARE_API_TOKEN}"   # должен быть ~40, без пробелов
+          echo "token length: ${#CLOUDFLARE_API_TOKEN}"
           wrangler whoami
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
 
-      - name: Deploy (with retry)
-        run: |
-          for i in 1 2 3; do
-            wrangler deploy && break
-            echo "deploy failed, retry $i"; sleep 5
-          done
+      - name: Deploy
+        run: wrangler deploy
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
