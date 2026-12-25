@@ -11,12 +11,18 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+
+      # Установка Rust
       - uses: dtolnay/rust-toolchain@stable
         with:
           targets: wasm32-unknown-unknown
+      
+      # Установка worker-build (нужен для сборки Rust в WASM)
       - name: Install worker-build
         run: cargo install -q worker-build --version 0.9.0
-      - name: Deploy
+
+      # Деплой через официальный Action
+      - name: Deploy to Cloudflare
         uses: cloudflare/wrangler-action@v3
         with:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
